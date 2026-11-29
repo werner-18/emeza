@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+uploads/
+.env
+.DS_Store
+npm-debug.log*
+
+# Local database backups (contain real account and menu data)
+*.sql
+# The schema itself is safe to commit (structure only, no rows).
+!**/server/schema.sql
+
+# Freebuff workspace state (logs, tokens, local backups) and chat attachments
+.freebuff/
+.cloud-attachments/

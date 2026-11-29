@@ -1,0 +1,23 @@
+{
+  "appId": "com.emeza.app",
+  "appName": "E-Meza",
+  "webDir": "frontend/dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#232022",
+      "showSpinner": false
+    }
+  }
+}

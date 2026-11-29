@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "E-Meza — Restaurant Table Ordering",
+  "short_name": "E-Meza",
+  "description": "Browse the menu, place orders and call your server from your restaurant table. Works on phones, tablets and desktop.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#171416",
+  "theme_color": "#232022",
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "categories": ["food", "lifestyle", "travel"],
+  "shortcuts": [
+    { "name": "Scan a table", "short_name": "Table", "url": "/?source=pwa", "description": "Start a table session from a QR code" },
+    { "name": "Staff dashboard", "short_name": "Staff", "url": "/admin", "description": "Open the restaurant workspace" }
+  ]
+}

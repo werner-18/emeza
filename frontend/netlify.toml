@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# The web app is a single-page app: /admin and table QR links (?qr=...) are
+# handled by React Router, so every non-API path must return the app shell
+# instead of Netlify's "Page not found" page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

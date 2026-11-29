@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'" />
+    <title>Connect to E-Meza</title>
+    <link rel="stylesheet" href="./configure.css" />
+    <script src="./configure.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="brand-mark" aria-hidden="true">E</div>
+      <span class="eyebrow">E-MEZA DESKTOP</span>
+      <h1>Connect to your workspace.</h1>
+      <p>Enter the secure web address where your E-Meza service is hosted. Your workspace, menus, and account data stay on that server.</p>
+      <form id="server-form">
+        <label for="server-url">E-Meza server address</label>
+        <input id="server-url" name="server-url" type="url" autocomplete="url" placeholder="https://e-meza.example.com" required />
+        <p class="hint">Use an HTTPS address. HTTP is accepted only for localhost development.</p>
+        <p id="form-message" class="message" role="status" aria-live="polite"></p>
+        <button id="connect-button" type="submit">Connect to E-Meza</button>
+      </form>
+    </main>
+  </body>
+</html>

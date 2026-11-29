@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#232022" />
+    <title>E-Meza — You’re offline</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        display: grid; min-height: 100vh; margin: 0; padding: 28px;
+        place-items: center; color: #262427; background: #f7f5f3;
+        font-family: "DM Sans", "Segoe UI", -apple-system, sans-serif; line-height: 1.6;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { color: #f2ecee; background: #171416; }
+        .card { border-color: #332d31; background: #201c1f; }
+        .steps { color: #c8bfc3; }
+      }
+      .card {
+        width: min(440px, 100%); padding: 34px 30px; border: 1px solid #e8e2e0;
+        border-radius: 20px; background: #fff; text-align: center;
+        box-shadow: 0 14px 40px rgba(35, 32, 34, .1);
+      }
+      .mark {
+        display: grid; width: 54px; height: 54px; margin: 0 auto 20px; place-items: center;
+        border-radius: 16px; color: #faf7f5; background: #2b272b; font-size: 22px;
+      }
+      .eyebrow { display: block; margin-bottom: 10px; color: #7a1f33; font-size: 10px; font-weight: 700; letter-spacing: 2.2px; }
+      h1 { margin: 0 0 10px; font-family: "DM Serif Display", Georgia, serif; font-size: 30px; font-weight: 400; letter-spacing: -.6px; }
+      p { margin: 0 0 22px; color: #57535a; font-size: 14px; }
+      .steps { margin: 0 0 24px; padding: 0; color: #57535a; font-size: 13px; list-style: none; text-align: left; }
+      .steps li { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #e8e2e0; }
+      .steps li:first-child { border-top: 0; }
+      .steps b { color: #7a1f33; }
+      button, a.button {
+        display: inline-flex; min-height: 46px; align-items: center; justify-content: center;
+        padding: 0 22px; border: 0; border-radius: 999px; color: #fff; background: #232022;
+        font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      .hint { margin: 16px 0 0; color: #7a757b; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="mark" aria-hidden="true">✦</span>
+      <span class="eyebrow">NO CONNECTION</span>
+      <h1>You’re offline</h1>
+      <p>E-Meza needs a connection for live orders and bill requests. Your saved menu pages are still available.</p>
+      <ul class="steps">
+        <li><b>1.</b> Check mobile data or Wi-Fi on this device.</li>
+        <li><b>2.</b> Wait for the connection to return, then reload.</li>
+        <li><b>3.</b> Table QR sessions resume where you left off.</li>
+      </ul>
+      <button type="button" onclick="location.reload()">Try again</button>
+      <a class="button" href="/" style="margin-top:10px;text-decoration:none">Open saved menu</a>
+      <p class="hint">Tip: install E-Meza from the home page to keep the menu one tap away.</p>
+    </main>
+  </body>
+</html>
