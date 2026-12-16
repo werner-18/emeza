@@ -39,14 +39,19 @@ if (!fs.existsSync(envFile)) {
 const raw = dotenv.parse(fs.readFileSync(envFile));
 const pick = (key, fallback) => (raw[key] === undefined || raw[key] === "" ? fallback : raw[key]);
 
+
 const config = {
-  host: pick("DATABASE_HOST", "localhost"),
-  port: Number(pick("DATABASE_PORT", 3306)),
-  user: pick("DATABASE_USER", ""),
-  password: pick("DATABASE_PASSWORD", ""),
-  database: pick("DATABASE_NAME", ""),
-  connectTimeout: 15000,
+    host: pick("DATABASE_HOST", "localhost"),
+    port: Number(pick("DATABASE_PORT", 3306)),
+    user: pick("DATABASE_USER", ""),
+    password: pick("DATABASE_PASSWORD", ""),
+    database: pick("DATABASE_NAME", ""),
+    connectTimeout: 15000,
+
+    // Allow multiple SQL statements during database import
+    multipleStatements: true,
 };
+
 
 console.log(`env file   : ${path.relative(backendRoot, envFile)}`);
 console.log(`target     : ${config.user}@${config.host}:${config.port}/${config.database || "(none)"}`);
@@ -84,14 +89,22 @@ async function attempt(label, options) {
 }
 
 // 1) Auth-only check, no database selected.
-const serverConnection = await attempt("connect + authenticate (no database selected)", {
-  host: config.host,
-  port: config.port,
-  user: config.user,
-  password: config.password,
-  ssl,
-  connectTimeout: config.connectTimeout,
-});
+
+const serverConnection = await attempt(
+  "connect + authenticate (no database selected)",
+  {
+    host: config.host,
+    port: config.port,
+    user: config.user,
+    password: config.password,
+    ssl,
+    connectTimeout: config.connectTimeout,
+
+    // Enable multiple SQL statements on this connection
+    multipleStatements: true,
+  }
+);
+
 
 if (!serverConnection) {
   fail(
@@ -139,7 +152,7 @@ if (existing === 0 || force) {
   const sql = fs.readFileSync(sqlFile, "utf8");
   console.log(`\nImporting ${path.basename(sqlFile)} (${(sql.length / 1024).toFixed(0)} KB, ${(sql.match(/^CREATE TABLE /gm) || []).length} CREATE TABLE statements)...`);
   try {
-    await connection.query({ sql, multipleStatements: true });
+    await connection.query(sql);
   } catch (error) {
     fail(`import stopped: ${error.code} ${error.message}`, "The database may be partially loaded; fix the error and re-run with --force.");
   }
