@@ -5,7 +5,13 @@ import axios from "axios";
 // VITE_API_BASE_URL to that server's origin, e.g. https://api.example.com.
 // Left empty, the app uses same-origin /api, which is how the bundled
 // production server (npm start) serves it.
-export const apiOrigin = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+// Both names are accepted: VITE_API_BASE_URL (this project's name) and
+// VITE_API_URL (a common spelling). A trailing "/api" is removed because the
+// app adds /api itself, so "https://host/api" and "https://host" both work.
+export const apiOrigin = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 
 export const api = axios.create({
   baseURL: apiOrigin ? `${apiOrigin}/api` : "/api",

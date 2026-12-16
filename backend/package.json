@@ -13,6 +13,8 @@
     "db:setup": "node server/setup-db.js",
     "db:seed": "node server/seed.js",
     "db:clear-menus": "node server/reset-menus.js",
+    "db:freedb": "node scripts/freedb-import.mjs",
+    "db:remote": "node scripts/freedb-import.mjs",
     "test:audit": "node tests/audit.mjs",
     "test:retention": "node tests/retention.mjs"
   },

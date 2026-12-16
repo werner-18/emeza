@@ -32,9 +32,9 @@ AUDIT_ALLOW=dine_and_dash_test npm run test:retention  # exact name, required wh
 | 1 | Retention | Deleting expired orders could remove orders that an open (`requested`/`issued`/`unpaid`) bill still totals, silently shrinking a guest's bill. | High |
 | 2 | Retention | A cleanup run interrupted by a restart stayed `running` forever, so the platform dashboard reported a job that never finished. 3 such rows existed in the local database. | Medium |
 | 3 | Rate limiting | Guest actions were capped at 20 requests/minute **per IP**. Every diner on a restaurant's wifi shares one public IP, so a busy room would be throttled mid-service. | High |
-| 4 | Deployed site | The Vercel build is static only, so `/api/*` returned Vercel's 404 and the login screen showed "The E-Meza API is not reachable from this address". | High (configuration) |
-| 5 | Deployed site | A Vercel JSON error body was rendered as a React child, blanking `/reserve`, `/admin` and QR pages. Fixed earlier by keeping `getErrorMessage()` string-only. | High |
-| 6 | Build | No `package-lock.json`, so every deploy re-resolved dependencies; Electron was downloaded on Vercel although only the desktop build needs it. | Medium |
+| 4 | Deployed site | The Netlify build is static only, so `/api/*` returned Netlify's 404 and the login screen showed "The E-Meza API is not reachable from this address". | High (configuration) |
+| 5 | Deployed site | A Netlify JSON error body was rendered as a React child, blanking `/reserve`, `/admin` and QR pages. Fixed earlier by keeping `getErrorMessage()` string-only. | High |
+| 6 | Build | No `package-lock.json`, so every deploy re-resolved dependencies; Electron was downloaded on Netlify although only the desktop build needs it. | Medium |
 | 7 | Uploads | `fs.mkdirSync(uploadDir)` at boot crashed the process when a host mounts the volume root-owned (Railway does). | Medium |
 | 8 | Auth | Sign-out clears the token in the browser, but the JWT itself stays valid until its 12-hour expiry; there is no server-side revocation list. | Medium (accepted risk) |
 | 9 | Frontend | The main bundle is one ~875 kB chunk (213 kB gzipped) with no code splitting. | Low |
@@ -55,7 +55,7 @@ AUDIT_ALLOW=dine_and_dash_test npm run test:retention  # exact name, required wh
    See section 6 for the steps only the owner can perform.
 5. **Error handling.** `src/lib/api.js` returns only strings; host HTML/JSON 404s
    map to an actionable message instead of throwing.
-6. **Reproducible builds.** `package-lock.json` committed; Vercel installs with
+6. **Reproducible builds.** `package-lock.json` committed; Netlify installs with
    `npm ci` and `ELECTRON_SKIP_BINARY_DOWNLOAD=1`; `engines.node` pinned to `20.x`.
 7. **Uploads folder.** Creation is wrapped so a permission problem logs a clear
    warning and the API keeps serving sign-in, menus and orders.
@@ -161,11 +161,11 @@ from this audit. The owner must supply:
 | Variable | Where | Notes |
 | --- | --- | --- |
 | `JWT_SECRET` | API host | 48+ random characters; the server refuses to start without it. |
-| `WEB_ORIGIN` | API host | `https://e-meza.vercel.app` (comma-separate extra origins). |
+| `WEB_ORIGIN` | API host | `https://e-meza.netlify.app` (comma-separate extra origins). |
 | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` | API host | Railway private networking: `mysql.railway.internal`, database `railway`. |
 | `DATABASE_SSL` | API host | `false` on private networking, `true` for any public MySQL. |
 | `UPLOAD_DIR` | API host | `/data/uploads` on Railway, `/var/data/uploads` on Render. |
-| `VITE_API_BASE_URL` | Vercel | The API origin, no `/api`, then redeploy. |
+| `VITE_API_BASE_URL` | Netlify | The API origin, no `/api`, then redeploy. |
 | `NODE_ENV`, `TRUST_PROXY` | API host | `production`, `1`. |
 
 Step-by-step instructions, including the one-off data import, are in

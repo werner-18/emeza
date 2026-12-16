@@ -23,7 +23,7 @@ const httpServer = http.createServer(app);
 const production = process.env.NODE_ENV === "production";
 // WEB_ORIGIN accepts a comma-separated list so a site and its API can live on
 // different hosts (for example a Netlify frontend and a Node API host).
-const webOrigins = (process.env.WEB_ORIGIN || "http://localhost:5180")
+const webOrigins = (process.env.WEB_ORIGIN || process.env.FRONTEND_URL || "http://localhost:5180")
   .split(",")
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
@@ -56,8 +56,8 @@ const corsOptions = {
   credentials: true,
 };
 
-if (production && !process.env.WEB_ORIGIN) {
-  console.warn(`WEB_ORIGIN is unset; CORS only allows ${webOrigin}. Set WEB_ORIGIN to your deployed site origin (comma-separate several).`);
+if (production && !process.env.WEB_ORIGIN && !process.env.FRONTEND_URL) {
+  console.warn(`WEB_ORIGIN is unset; CORS only allows ${webOrigin}. Set WEB_ORIGIN (or FRONTEND_URL) to your deployed site origin (comma-separate several).`);
 }
 
 const io = new Server(httpServer, { cors: corsOptions });
@@ -2501,4 +2501,39 @@ httpServer.listen(port, () => {
   console.log(`  Uploads: ${uploadDir}`);
   console.log(`  Session secret: ${process.env.JWT_SECRET ? "from JWT_SECRET" : "ephemeral development key"}`);
   runRetentionCleanup().catch((error) => console.error("Startup retention cleanup failed:", error));
+});
+
+// Graceful shutdown: Render (and other hosts) send SIGTERM before a restart or
+// deploy. Stop taking new connections, let Socket.IO finish, close the
+// database pool, then exit. A hard 10-second limit prevents a hung exit.
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} received; closing the server`);
+  const forceExit = setTimeout(() => {
+    console.error("Forced exit after 10 seconds");
+    process.exit(1);
+  }, 10_000);
+  forceExit.unref();
+  const finish = () => {
+    pool.end().catch(() => {}).finally(() => process.exit(0));
+  };
+  try {
+    io.close(finish);
+  } catch {
+    finish();
+  }
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
+// Log unexpected failures instead of letting one bad request or timer take the
+// whole API down. A fatal uncaught exception still closes the server cleanly.
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason);
+});
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
+  shutdown("uncaughtException");
 });

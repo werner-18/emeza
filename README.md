@@ -94,6 +94,21 @@ Sign in at [http://localhost:5180/admin](http://localhost:5180/admin). The Devel
 
 To try the guest flow, sign in to the dashboard, open **Tables & QR codes**, and scan or open a table's QR code from a phone. To test on another device on the same network, configure `WEB_ORIGIN` for the address used by that device and expose the Vite/API ports on the trusted local network. In production, serve the app over HTTPS.
 
+## Free hosting (Netlify + Render + hosted MySQL)
+
+To run the app online with no server and no payment: the React site goes to
+**Netlify**, the Express/Socket.IO API to **Render** (free web service), and the
+database to **TiDB Cloud Starter** (MySQL-compatible, free) or freeDB. Follow the
+step-by-step runbook in [`docs/FREE-HOSTING.md`](docs/FREE-HOSTING.md). It covers
+the database setup and backup import, the GitHub push, the Merge/Render and
+Netlify settings, every environment variable, how to connect the three parts,
+the post-deploy test checklist and the free-tier limits.
+
+The repository is already split for this: `backend/` (API, `render.yaml`) and
+`frontend/` (static build, `netlify.toml`). Two variables link them:
+`VITE_API_BASE_URL` on Netlify (the API origin, no `/api`) and `WEB_ORIGIN` on
+Render (the Netlify site origin, no trailing slash).
+
 ## Production setup
 
 For a self-hosted Ubuntu server (Nginx + PM2 + Let's Encrypt), follow the complete
@@ -175,7 +190,7 @@ Reports are generated on demand and are not stored as report files. Their displa
 │   │   └── styles.css
 │   ├── index.html
 │   ├── vite.config.js
-│   ├── vercel.json
+│   ├── netlify.toml, vercel.json
 │   ├── package.json
 │   └── .env.example
 ├── package.json

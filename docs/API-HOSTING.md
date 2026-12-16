@@ -1,6 +1,6 @@
-# Hosting the API and MySQL for the Vercel site
+# Hosting the API and MySQL for the Netlify site
 
-The Vercel project serves only the static build. Sign-in, menus, QR sessions, orders
+The Netlify project serves only the static build. Sign-in, menus, QR sessions, orders
 and reservations all need this Express API plus its MySQL database on a normal
 long-running host. This page is the exact path from "deployed site shows the app"
 to "deployed site can sign in".
@@ -19,7 +19,7 @@ Files in the repo that do the work:
 
 ## 1. What to sign up for
 
-Neither Vercel nor any free plan gives you everything this app needs (long-lived
+Neither Netlify nor any free plan gives you everything this app needs (long-lived
 process + WebSockets + disk + MySQL). Pick one of these two.
 
 ### Option A — Railway (recommended: one project holds API, MySQL and uploads)
@@ -56,7 +56,7 @@ Either way you also need:
   git push -u origin main
   ```
 
-- Your existing Vercel project (already done).
+- Your existing Netlify project (already done).
 - Optional: a domain for the API. The provider's own URL is fine.
 
 ---
@@ -130,7 +130,7 @@ restaurants) — but keep `db:seed` off a real deployment.
 2. Use the **public** MySQL host/port from your provider and keep
    `DATABASE_SSL=true`. For Railway MySQL: host `containers-us-west-….rlwy.net`,
    the proxy port, user `root`, database `railway`.
-3. The blueprint already sets `WEB_ORIGIN=https://e-meza.vercel.app`,
+3. The blueprint already sets `WEB_ORIGIN=https://e-meza.netlify.app`,
    `UPLOAD_DIR=/var/data/uploads`, `NODE_ENV=production`, `TRUST_PROXY=1` and
    generates a `JWT_SECRET`.
 4. Deploy; Render must report the health check `/api/health` as passing.
@@ -154,7 +154,7 @@ Put nginx/Caddy in front for TLS — service workers, the install prompt and iOS
 | `NODE_ENV` | `production` | Enables production caching/headers. |
 | `PORT` | usually injected (`3001` in Docker) | Leave the provider's value. |
 | `JWT_SECRET` | 48+ random characters | **Required in production**; the server refuses to start without it. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
-| `WEB_ORIGIN` | `https://e-meza.vercel.app` | Exact origin(s), comma-separated, no trailing slash. Wrong value = CORS + Socket.IO blocked. |
+| `WEB_ORIGIN` | `https://e-meza.netlify.app` | Exact origin(s), comma-separated, no trailing slash. Wrong value = CORS + Socket.IO blocked. |
 | `DATABASE_HOST` | provider host | Railway private: `mysql.railway.internal` |
 | `DATABASE_PORT` | `3306` (or proxy port) | |
 | `DATABASE_NAME` | `dine_and_dash` or `railway` | **Must match the imported database.** |
@@ -170,14 +170,14 @@ Put nginx/Caddy in front for TLS — service workers, the install prompt and iOS
 
 ---
 
-## 5. Point Vercel at the API
+## 5. Point Netlify at the API
 
-1. Vercel → your project → **Settings → Environment Variables**.
+1. Netlify → your project → **Settings → Environment Variables**.
 2. Add `VITE_API_BASE_URL` = `https://<your-api-domain>` for
    **Production** (and Preview if you use previews). No trailing slash, and **not**
    `/api` — the code appends that.
 3. **Redeploy** (Deployments → ⋯ → Redeploy). Vite inlines the value at build
-   time, so an already-built deployment keeps calling `/api` on Vercel and shows
+   time, so an already-built deployment keeps calling `/api` on Netlify and shows
    "The E-Meza API is not reachable from this address" until you rebuild.
 
 `src/lib/api.js` uses this value for `api`, `socketFor` and `assetUrl`, so uploaded
@@ -189,10 +189,10 @@ menu images (`/uploads/...`) also resolve to the API host.
 
 ```sh
 curl -s https://<api-domain>/api/health          # {"status":"ok"}
-curl -s -o /dev/null -w "%{http_code}\n" https://e-meza.vercel.app/admin   # 200
+curl -s -o /dev/null -w "%{http_code}\n" https://e-meza.netlify.app/admin   # 200
 ```
 
-Then in a browser on `https://e-meza.vercel.app/admin`: sign in with a restaurant
+Then in a browser on `https://e-meza.netlify.app/admin`: sign in with a restaurant
 admin from your migrated database. A `503` with "The restaurant database is
 unavailable" means the API is running but cannot reach MySQL — recheck
 `DATABASE_*` and `DATABASE_NAME`. A `401` "Email or password is incorrect." means
@@ -202,7 +202,7 @@ Also check, once, on the real domain:
 
 - **Tables & QR** → download a QR → open it → the menu loads (proves the customer
   session, `WEB_ORIGIN` and API base URL all line up). QR codes are generated from
-  the page's origin, so printing them from `https://e-meza.vercel.app` is what you
+  the page's origin, so printing them from `https://e-meza.netlify.app` is what you
   want; codes printed on localhost point at localhost.
 - An order placed from the guest view appears in the admin **Orders** board without
   a manual refresh — that is Socket.IO reaching the API host.
@@ -214,5 +214,5 @@ Also check, once, on the real domain:
   object storage and adding a Socket.IO adapter.
 - Free/idle-sleeping hosts break the live order board (the WebSocket drops) and
   make the first sign-in after idling slow.
-- Uploads live on the API host, not Vercel; keep the volume (`/data` or
+- Uploads live on the API host, not Netlify; keep the volume (`/data` or
   `/var/data`) attached or images 404 after a deploy.

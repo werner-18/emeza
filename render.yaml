@@ -1,42 +1,49 @@
 # Render Blueprint for the E-Meza API (Express + Socket.IO + MySQL).
 #
-# The API now lives in backend/, so rootDir points the service at that folder:
-# Render installs and starts only the API dependencies, never the React app.
-# The Vercel site stays static; it reaches this service through the
-# VITE_API_BASE_URL environment variable set in Vercel.
+# The API lives in backend/, so rootDir points Render at that folder: it
+# installs and starts only the API dependencies, never the React app. The
+# Netlify site stays static and reaches this service through VITE_API_BASE_URL.
 #
-# Render has no managed MySQL, so the database lives at another provider and its
-# credentials are entered when this blueprint is created (sync: false).
+# Render has no managed MySQL, so the database lives at another provider (TiDB
+# Cloud Starter or freeDB) and its credentials are entered when this blueprint
+# is created (sync: false).
 services:
   - type: web
     name: e-meza-api
     runtime: node
     rootDir: backend
-    # Starter is the smallest plan that can attach a disk. Free instances lose
-    # every uploaded menu image on each deploy/restart.
-    plan: starter
+    # Free instances have 0.1 CPU / 512 MB, sleep after 15 min idle and cannot
+    # attach a disk, so uploaded menu images are lost on every deploy/restart
+    # until uploads move to object storage. Everything else (auth, orders,
+    # Socket.IO) keeps working.
+    plan: free
     region: frankfurt
     buildCommand: npm ci --omit=dev || npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: e-meza-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: JWT_SECRET
         generateValue: true
+      # Change this to the real Netlify site origin after the site exists
+      # (for example https://your-site.netlify.app). No trailing slash.
       - key: WEB_ORIGIN
-        value: https://e-meza.vercel.app
+        value: https://e-meza.netlify.app
       - key: UPLOAD_DIR
-        value: /var/data/uploads
+        value: uploads
       - key: TRUST_PROXY
         value: "1"
+      # Hosted MySQL (TiDB Cloud, freeDB) accepts only TLS on 3306.
       - key: DATABASE_SSL
         value: "true"
+      - key: DATABASE_SSL_VERIFY
+        value: "false"
+      # Keep the pool small: free database plans allow only a handful of
+      # concurrent connections.
+      - key: DATABASE_POOL_SIZE
+        value: "5"
       - key: DATABASE_HOST
         sync: false
       - key: DATABASE_PORT

@@ -98,7 +98,7 @@ e-meza/
 │   ├── retention.mjs          # 17 retention-worker checks
 │   └── safety.mjs             # refuses to run against a non-throwaway database
 ├── docs/                      # this guide plus hosting, install and audit reports
-├── Dockerfile, render.yaml, railway.json, vercel.json, netlify.toml
+├── Dockerfile, render.yaml, railway.json, netlify.toml, netlify.toml
 ├── .env.example               # every variable, with comments
 └── uploads/                   # runtime menu images (git-ignored, must persist)
 ```

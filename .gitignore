@@ -3,6 +3,9 @@ dist/
 release/
 uploads/
 .env
+.env.*
+!.env.example
+!**/.env.example
 .DS_Store
 npm-debug.log*
 

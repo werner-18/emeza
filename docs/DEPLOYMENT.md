@@ -80,14 +80,14 @@ JWT_SECRET=…
 DATABASE_*…
 ```
 
-Vercel: `vercel.json` pins the build command and `dist` output, and rewrites app routes
+Netlify: `netlify.toml` pins the build command and `dist` output, and rewrites app routes
 (`/admin/…`, `/reserve`, `?qr=…`) to `/index.html` while leaving `/api`, `/socket.io` and
 `/uploads` untouched, so a missing API still answers `404` instead of the app shell. `VITE_API_BASE_URL`
-must be set in **Project → Settings → Environment Variables** *before* the build, then redeploy —
-Vite bakes it into the bundle at build time. Without it the deployed site calls `/api` on Vercel,
+must be set in **Site configuration → Environment variables** *before* the build, then redeploy —
+Vite bakes it into the bundle at build time. Without it the deployed site calls `/api` on Netlify,
 where nothing is listening, so sign-in and data fail even though the pages load.
 
-Vercel only serves static files and serverless functions: it cannot run this Express server
+A static host only serves static files: it cannot run this Express server
 (Socket.IO long-lived connections, `uploads/` on disk, MySQL). Host the API separately as below —
 step-by-step instructions, the ready-made `Dockerfile`/`render.yaml`, the exact environment
 variables and the database migration are in [docs/API-HOSTING.md](./API-HOSTING.md).
@@ -160,9 +160,9 @@ to `404` — check health on the API origin instead. Then, in a browser:
 | --- | --- |
 | Container exits with "JWT_SECRET must be set…" | Set `JWT_SECRET` (≥32 chars). |
 | Site shows the API-only 404 while `/api/health` works | `npm run build` was not run, or `dist/` was not uploaded. |
-| `/admin` or `/reserve` 404 on a static host | SPA redirect missing — `netlify.toml` / `public/_redirects` / `vercel.json` must ship with the build (Vercel shows its own "This page doesn't exist" / `404: NOT_FOUND` page). |
+| `/admin` or `/reserve` 404 on a static host | SPA redirect missing — `netlify.toml` / `public/_redirects` must ship with the build (a host without the redirect shows its own "Page not found" page). |
 | Every URL, including `/`, returns `503` with `DEPLOYMENT_PAUSED` | The host paused the deployment (usage limit, spend cap, billing or policy) — resume the project in the hosting dashboard; no code change fixes it. |
-| Pages load on Vercel but sign-in says the API is unreachable | `VITE_API_BASE_URL` was not set for the build, or no API host is running; Vercel cannot run Express/Socket.IO/MySQL. |
+| Pages load on Netlify but sign-in says the API is unreachable | `VITE_API_BASE_URL` was not set for the build, or no API host is running; Netlify cannot run Express/Socket.IO/MySQL. |
 | Sign-in works, then 401s after a restart | `JWT_SECRET` missing or changed. |
 | 503 "database is unavailable" | Wrong `DATABASE_*`, database not accepting remote connections, or SSL required (`DATABASE_SSL=true`). |
 | Menu images broken | `UPLOAD_DIR` not persistent, or `VITE_API_BASE_URL` wrong on a split deployment. |
