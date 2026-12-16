@@ -17,7 +17,9 @@ services:
     # until uploads move to object storage. Everything else (auth, orders,
     # Socket.IO) keeps working.
     plan: free
-    region: frankfurt
+    # TiDB Cloud Starter (aws/us-west-2) lives in Oregon, so keep the API close
+    # to the database. A Render service region cannot be changed after creation.
+    region: oregon
     buildCommand: npm ci --omit=dev || npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health
@@ -25,6 +27,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # backend/package.json says node 20.x; pin the same major on Render.
+      - key: NODE_VERSION
+        value: 20.18.1
       - key: JWT_SECRET
         generateValue: true
       # Change this to the real Netlify site origin after the site exists
@@ -35,11 +40,12 @@ services:
         value: uploads
       - key: TRUST_PROXY
         value: "1"
-      # Hosted MySQL (TiDB Cloud, freeDB) accepts only TLS on 3306.
+      # TiDB Cloud requires TLS on port 4000 and its certificate is signed by a
+      # public CA, so verify it. (freeDB: use DATABASE_SSL_VERIFY=false.)
       - key: DATABASE_SSL
         value: "true"
       - key: DATABASE_SSL_VERIFY
-        value: "false"
+        value: "true"
       # Keep the pool small: free database plans allow only a handful of
       # concurrent connections.
       - key: DATABASE_POOL_SIZE
