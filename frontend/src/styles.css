@@ -56,8 +56,8 @@
 }
 
 * { box-sizing: border-box; }
-html { min-width: 320px; background: var(--page); scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--text); background: var(--page); font-size: 14px; }
+html { background: var(--page); scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; color: var(--text); background: var(--page); font-size: 14px; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(95, 119, 94, .46); outline-offset: 2px; }
@@ -2023,3 +2023,23 @@ body {
 .notification-reservation { border-left: 3px solid var(--accent); }
 .notification-reservation .notification-icon { color: var(--accent); background: var(--accent-soft, rgba(122, 31, 51, .12)); }
 .reservation-card-focused { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* Preserve the shared navigation on very narrow phone viewports. */
+@media (max-width: 360px) {
+  .site-nav-inner { gap: 6px; padding-right: 10px; padding-left: 10px; }
+  .site-nav-links { display: none; }
+  .site-nav-actions { gap: 4px; }
+  .site-nav-actions > .button-outline {
+    min-height: 34px;
+    gap: 0;
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 0;
+    white-space: nowrap;
+  }
+  .site-nav-actions > .button-outline::before {
+    color: currentColor;
+    font-size: 11px;
+    content: "Sign in";
+  }
+}

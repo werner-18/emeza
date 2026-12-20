@@ -113,7 +113,7 @@ export default function ReservationPage({ theme, toggleTheme, notify }) {
           { id: "home", label: "Home", to: "/" },
           { id: "reserve", label: "Reserve a table", to: "/reserve" },
         ]}
-        action={<Link className="button button-outline button-small" to="/admin">Restaurant sign in <ArrowRight size={14} /></Link>}
+        action={<Link className="button button-outline button-small" to="/admin" aria-label="Restaurant sign in">Restaurant sign in <ArrowRight size={14} /></Link>}
       />
 
       <main className="reserve-main" id="main-content">

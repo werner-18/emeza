@@ -505,7 +505,7 @@ function WelcomePage({ notify, theme, toggleTheme }) {
           { id: "scan", label: "Scan a table", onClick: () => notify("Scan the QR code on your restaurant table to get started.", "info") },
           { id: "reserve", label: "Reserve a table", to: "/reserve" },
         ]}
-        action={<Link className="button button-outline button-small" to="/admin">Restaurant sign in <ArrowRight size={14} /></Link>}
+        action={<Link className="button button-outline button-small" to="/admin" aria-label="Restaurant sign in">Restaurant sign in <ArrowRight size={14} /></Link>}
       />
       <main className="welcome-hero" id="main-content">
         <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true"
