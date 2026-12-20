@@ -1,20 +1,13 @@
 import axios from "axios";
 
-// When the web app is hosted separately from the API (for example the static
-// Netlify build while the Express/MySQL server runs on another host), set
-// VITE_API_BASE_URL to that server's origin, e.g. https://api.example.com.
-// Left empty, the app uses same-origin /api, which is how the bundled
-// production server (npm start) serves it.
-// Both names are accepted: VITE_API_BASE_URL (this project's name) and
-// VITE_API_URL (a common spelling). A trailing "/api" is removed because the
-// app adds /api itself, so "https://host/api" and "https://host" both work.
 export const apiOrigin = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || "")
   .trim()
   .replace(/\/+$/, "")
   .replace(/\/api$/i, "");
 
 export const api = axios.create({
-  baseURL: apiOrigin ? `${apiOrigin}/api` : "/api",
+  baseURL: `${apiOrigin}/api`,
+  withCredentials: true,
   timeout: 12000,
   headers: { "Content-Type": "application/json" },
 });
@@ -38,6 +31,7 @@ export function assetUrl(url) {
 
 export function socketFor(token) {
   return import("socket.io-client").then(({ io }) => io(apiOrigin || "/", {
+    withCredentials: true,
     auth: { token },
     reconnection: true,
     reconnectionAttempts: Infinity,

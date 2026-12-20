@@ -1170,6 +1170,16 @@ app.get("/api/admin/notifications", adminAuth, requireRole("staff"), asyncRoute(
     [req.user.userId, req.user.restaurantId],
   );
   const filter = query.filter === "unread" ? " AND nr.read_at IS NULL" : "";
+  const limitValue = Number(query.limit);
+  const offsetValue = Number(query.offset);
+
+  const limit = Number.isSafeInteger(limitValue)
+    ? Math.min(Math.max(limitValue, 1), 100)
+    : 20;
+
+  const offset = Number.isSafeInteger(offsetValue)
+    ? Math.max(offsetValue, 0)
+    : 0;
   const [rows] = await pool.execute(
     `SELECT n.id, n.event_type, n.related_id, n.payload,
             DATE_FORMAT(DATE_SUB(n.created_at, INTERVAL TIMESTAMPDIFF(MINUTE, UTC_TIMESTAMP(), CURRENT_TIMESTAMP) MINUTE),
@@ -1180,11 +1190,11 @@ app.get("/api/admin/notifications", adminAuth, requireRole("staff"), asyncRoute(
        ON nr.notification_id = n.id AND nr.user_id = ?
      WHERE n.restaurant_id = ? AND nr.dismissed_at IS NULL${filter}
      ORDER BY n.created_at DESC, n.id DESC
-     LIMIT ? OFFSET ?`,
-    [req.user.userId, req.user.restaurantId, query.limit + 1, query.offset],
+     LIMIT ${limit + 1} OFFSET ${offset}`,
+    [req.user.userId, req.user.restaurantId],
   );
-  const hasMore = rows.length > query.limit;
-  const notifications = rows.slice(0, query.limit).map((row) => ({
+  const hasMore = rows.length > limit;
+  const notifications = rows.slice(0, limit).map((row) => ({
     ...row,
     is_read: Boolean(row.is_read),
     payload: jsonValue(row.payload, {}),
@@ -1323,9 +1333,18 @@ app.get("/api/admin/orders", adminAuth, requireRole("staff"), asyncRoute(async (
     `SELECT o.id, o.order_number, o.status, o.payment_status, o.subtotal, o.tax_amount, o.service_charge, o.total, o.created_at,
             t.table_number, u.name AS last_changed_by
      FROM orders o JOIN restaurant_tables t ON t.id = o.table_id AND t.restaurant_id = o.restaurant_id
-     LEFT JOIN order_status_history h ON h.order_id = o.id AND h.restaurant_id = o.restaurant_id AND h.id = (
-       SELECT h2.id FROM order_status_history h2 WHERE h2.order_id = o.id AND h2.restaurant_id = o.restaurant_id ORDER BY h2.changed_at DESC LIMIT 1
-     )
+     LEFT JOIN (
+       SELECT order_id, restaurant_id, changed_by
+       FROM (
+         SELECT order_id, restaurant_id, changed_by,
+                ROW_NUMBER() OVER (
+                  PARTITION BY order_id, restaurant_id
+                  ORDER BY changed_at DESC, id DESC
+                ) AS rn
+         FROM order_status_history
+       ) ranked
+       WHERE rn = 1
+     ) h ON h.order_id = o.id AND h.restaurant_id = o.restaurant_id
      LEFT JOIN users u ON u.id = h.changed_by
      WHERE ${conditions.join(" AND ")} ORDER BY o.created_at DESC LIMIT 200`,
     values,
@@ -1350,11 +1369,18 @@ app.get("/api/admin/orders/:orderId", adminAuth, requireRole("staff"), asyncRout
             t.table_number, u.name AS last_changed_by
      FROM orders o
      JOIN restaurant_tables t ON t.id = o.table_id AND t.restaurant_id = o.restaurant_id
-     LEFT JOIN order_status_history h ON h.order_id = o.id AND h.restaurant_id = o.restaurant_id AND h.id = (
-       SELECT h2.id FROM order_status_history h2
-       WHERE h2.order_id = o.id AND h2.restaurant_id = o.restaurant_id
-       ORDER BY h2.changed_at DESC LIMIT 1
-     )
+     LEFT JOIN (
+       SELECT order_id, restaurant_id, changed_by
+       FROM (
+         SELECT order_id, restaurant_id, changed_by,
+                ROW_NUMBER() OVER (
+                  PARTITION BY order_id, restaurant_id
+                  ORDER BY changed_at DESC, id DESC
+                ) AS rn
+         FROM order_status_history
+       ) ranked
+       WHERE rn = 1
+     ) h ON h.order_id = o.id AND h.restaurant_id = o.restaurant_id
      LEFT JOIN users u ON u.id = h.changed_by
      WHERE o.id = ? AND o.restaurant_id = ? AND o.deleted_at IS NULL`,
     [req.params.orderId, req.user.restaurantId],

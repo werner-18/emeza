@@ -8,7 +8,9 @@
     "node": "20.x"
   },
   "scripts": {
-    "dev": "node --watch server/index.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "start": "node server/index.js",
     "db:setup": "node server/setup-db.js",
     "db:seed": "node server/seed.js",
@@ -31,6 +33,7 @@
     "multer": "^2.0.2",
     "mysql2": "^3.14.0",
     "socket.io": "^4.8.1",
+    "vite": "^8.4.4",
     "zod": "^4.6.7"
   }
 }
