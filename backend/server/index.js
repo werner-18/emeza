@@ -1900,14 +1900,14 @@ app.get("/api/admin/reports", adminAuth, requireRole("staff"), asyncRoute(async 
   const [trends] = await pool.execute(
     `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS date, AVG(overall_rating) AS average_rating, COUNT(*) AS review_count
      FROM reviews WHERE restaurant_id = ? AND created_at >= DATE_SUB(CURRENT_DATE, INTERVAL ? DAY)
-     GROUP BY DATE(created_at) ORDER BY DATE(created_at)`,
+     GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d') ORDER BY DATE_FORMAT(created_at, '%Y-%m-%d')`,
     [req.user.restaurantId, days],
   );
   const [customerActivity] = await pool.execute(
     `SELECT DATE_FORMAT(started_at, '%Y-%m-%d') AS date, COUNT(*) AS visits
      FROM dining_sessions
      WHERE restaurant_id = ? AND started_at >= DATE_SUB(CURRENT_DATE, INTERVAL ? DAY)
-     GROUP BY DATE(started_at) ORDER BY DATE(started_at)`,
+     GROUP BY DATE_FORMAT(started_at, '%Y-%m-%d') ORDER BY DATE_FORMAT(started_at, '%Y-%m-%d')`,
     [req.user.restaurantId, days],
   );
   const [serviceRequests] = await pool.execute(
